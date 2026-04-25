@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM Mateo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a2e;
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.5px; }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    .stats span strong { color: #4ade80; }
+
+    .sync-indicator {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: rgba(74, 222, 128, 0.2);
+      color: #4ade80;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sync-indicator.error { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .sync-indicator.loading { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+
+    .btn-logout {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-logout:hover { background: rgba(255,255,255,0.2); }
+
+    main { max-width: 900px; margin: 0 auto; padding: 20px 16px; }
+
+    /* ---- LOGIN ---- */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #1a1a2e, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .login-box {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .login-box h1 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+      color: #1a1a2e;
+    }
+    .login-box p {
+      color: #666;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    .login-box input:focus { outline: none; border-color: #6366f1; }
+    .login-box input.error { border-color: #ef4444; }
+
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      background: #6366f1;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .login-box button:hover { background: #4f46e5; }
+    .login-box button:disabled { background: #ccc; cursor: not-allowed; }
+
+    .login-error {
+      color: #ef4444;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    /* ---- RUBRO ACTIVO ---- */
+    .rubro-bar {
+      background: white;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      flex-wrap: wrap;
+    }
+
+    .rubro-bar label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #555;
+      white-space: nowrap;
+    }
+
+    .rubro-select-wrap {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+
+    #rubroActivo {
+      flex: 1;
+      min-width: 140px;
+      padding: 8px 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: white;
+      cursor: pointer;
+    }
+
+    #rubroActivo:focus { outline: none; border-color: #6366f1; }
+
+    #nuevoRubroInput {
+      flex: 1;
+      min-width: 120px;
+      padding: 8px 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    #nuevoRubroInput:focus { outline: none; border-color: #6366f1; }
+
+    .rubro-badge {
+      background: #6366f1;
+      color: white;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* ---- FORM AGREGAR ---- */
+    .add-form {
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .add-form h2 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #555;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .form-row input {
+      flex: 1;
+      min-width: 160px;
+      padding: 10px 14px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .form-row input:focus { outline: none; border-color: #6366f1; }
+    .form-row input.error { border-color: #ef4444; }
+
+    .btn-primary {
+      background: #6366f1;
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover { background: #4f46e5; }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-small { padding: 8px 14px; font-size: 0.85rem; }
+    .btn-cancel { background: #dc2626 !important; }
+    .btn-success { background: #16a34a !important; }
+
+    /* ---- FILTROS ---- */
+    .filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filters input, .filters select {
+      padding: 8px 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: white;
+    }
+
+    .filters input:focus, .filters select:focus { outline: none; border-color: #6366f1; }
+    .filters input { flex: 1; min-width: 160px; }
+
+    .btn-export {
+      margin-left: auto;
+      background: #16a34a;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .btn-export:hover { background: #15803d; }
+
+    .btn-import-fb {
+      background: #1877f2;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-import-fb:hover { background: #165ec9; }
+
+    .btn-backup {
+      background: #6b7280;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-backup:hover { background: #4b5563; }
+
+    /* ---- LISTA ---- */
+    .leads-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .lead-card {
+      background: white;
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+      transition: box-shadow 0.15s;
+      flex-wrap: wrap;
+    }
+
+    .lead-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.12); }
+
+    .lead-rubro {
+      background: #ede9fe;
+      color: #6d28d9;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .lead-info { flex: 1; min-width: 120px; }
+    .lead-name { font-weight: 700; font-size: 0.97rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .lead-phone { font-size: 0.83rem; color: #666; margin-top: 2px; }
+
+    .lead-fb-badge { background: #1877f2; color: white; font-size: 0.6rem; padding: 2px 7px; border-radius: 10px; font-weight: 700; cursor: help; letter-spacing: 0.3px; }
+
+    .lead-flyer-mini {
+      width: 44px; height: 44px; object-fit: cover; border-radius: 6px;
+      cursor: pointer; border: 2px solid #e5e7eb; flex-shrink: 0;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .lead-flyer-mini:hover { transform: scale(1.08); border-color: #6366f1; }
+
+    .lead-date { font-size: 0.75rem; color: #aaa; white-space: nowrap; }
+    .lead-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .status-select {
+      padding: 5px 10px; border-radius: 20px; font-size: 0.78rem;
+      font-weight: 700; border: none; cursor: pointer;
+    }
+
+    .status-nuevo      { background: #dbeafe; color: #1d4ed8; }
+    .status-contactado { background: #fef9c3; color: #854d0e; }
+    .status-interesado { background: #dcfce7; color: #15803d; }
+    .status-cerrado    { background: #d1fae5; color: #065f46; }
+    .status-descartado { background: #fee2e2; color: #991b1b; }
+
+    .btn-wa {
+      background: #25d366; color: white; border: none; padding: 6px 12px;
+      border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+      transition: background 0.15s;
+    }
+    .btn-wa:hover { background: #1da851; }
+
+    .btn-del, .btn-edit, .btn-view-comment, .btn-followup {
+      background: none; border: none; color: #ccc; cursor: pointer;
+      padding: 4px 8px; border-radius: 6px; transition: color 0.15s, background 0.15s;
+    }
+    .btn-del { font-size: 1.1rem; }
+    .btn-edit, .btn-view-comment, .btn-followup { font-size: 1rem; }
+    .btn-del:hover { color: #ef4444; background: #fee2e2; }
+    .btn-edit:hover { color: #6366f1; background: #ede9fe; }
+    .btn-view-comment.has-comment { color: #1877f2; }
+    .btn-view-comment:hover { color: #1877f2; background: #dbeafe; }
+    .btn-followup:hover { color: #f59e0b; background: #fef3c7; }
+    .btn-followup.has-date { color: #f59e0b; }
+
+    /* ---- MODO EDICIÓN ---- */
+    .lead-card.editing {
+      flex-direction: column; align-items: stretch; gap: 10px;
+      background: #fffbeb; box-shadow: 0 0 0 2px #f59e0b;
+    }
+    .edit-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .edit-grid input, .edit-grid select {
+      padding: 9px 12px; border: 2px solid #e5e7eb; border-radius: 8px;
+      font-size: 0.92rem; width: 100%;
+    }
+    .edit-grid input:focus, .edit-grid select:focus { outline: none; border-color: #f59e0b; }
+    .edit-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .btn-save {
+      background: #16a34a; color: white; border: none; padding: 8px 18px;
+      border-radius: 8px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-save:hover { background: #15803d; }
+    .btn-cancel-edit {
+      background: #e5e7eb; color: #555; border: none; padding: 8px 18px;
+      border-radius: 8px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-cancel-edit:hover { background: #d1d5db; }
+
+    @media (max-width: 600px) { .edit-grid { grid-template-columns: 1fr; } }
+
+    /* ---- SELECCIÓN ---- */
+    .lead-checkbox { width: 20px; height: 20px; cursor: pointer; accent-color: #6366f1; flex-shrink: 0; }
+    .lead-card.selected { background: #eef2ff; box-shadow: 0 0 0 2px #6366f1; }
+
+    .bulk-bar {
+      position: sticky; top: 64px; background: #1a1a2e; color: white;
+      padding: 12px 18px; border-radius: 10px; margin-bottom: 12px;
+      display: none; align-items: center; gap: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25); z-index: 5; flex-wrap: wrap;
+    }
+    .bulk-bar.show { display: flex; }
+    .bulk-count { font-weight: 700; font-size: 0.92rem; }
+    .bulk-bar select, .bulk-bar button {
+      padding: 7px 12px; border-radius: 8px; border: none;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    }
+    .bulk-bar select { background: white; color: #1a1a2e; }
+    .bulk-bar .btn-bulk-del { background: #ef4444; color: white; }
+    .bulk-bar .btn-bulk-del:hover { background: #dc2626; }
+    .bulk-bar .btn-bulk-clear {
+      background: transparent; color: white;
+      border: 1px solid rgba(255,255,255,0.3); margin-left: auto;
+    }
+
+    .select-all-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 6px 18px; font-size: 0.82rem; color: #666;
+    }
+    .select-all-row input { cursor: pointer; accent-color: #6366f1; }
+    .select-all-row label { cursor: pointer; }
+
+    .empty-state { text-align: center; padding: 50px 20px; color: #aaa; }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.95rem; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1a1a2e; color: white; padding: 12px 22px;
+      border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      transition: transform 0.3s ease; z-index: 100;
+      max-width: 90%; text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.error { background: #ef4444; }
+    .toast.success { background: #16a34a; }
+
+    /* ---- PENDIENTES ---- */
+    .pendientes-bar {
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: white; border-radius: 12px; padding: 14px 18px;
+      margin-bottom: 16px; box-shadow: 0 2px 8px rgba(245,158,11,0.25);
+      cursor: pointer; transition: transform 0.15s;
+    }
+    .pendientes-bar:hover { transform: translateY(-1px); }
+    .pendientes-bar h3 {
+      font-size: 0.95rem; font-weight: 700; margin-bottom: 4px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .pendientes-bar p { font-size: 0.82rem; opacity: 0.95; }
+
+    .lead-followup {
+      font-size: 0.75rem; padding: 3px 8px; border-radius: 6px;
+      background: #fef3c7; color: #92400e; white-space: nowrap; font-weight: 600;
+    }
+    .lead-followup.overdue { background: #fee2e2; color: #991b1b; }
+    .lead-followup.today { background: #fed7aa; color: #9a3412; }
+
+    /* ---- WHATSAPP DROPDOWN ---- */
+    .wa-group { position: relative; display: inline-flex; }
+    .wa-group .btn-wa { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    .btn-wa-toggle {
+      background: #1da851; color: white; border: none;
+      border-left: 1px solid rgba(255,255,255,0.25); padding: 6px 8px;
+      border-top-right-radius: 8px; border-bottom-right-radius: 8px;
+      cursor: pointer; font-size: 0.75rem; font-weight: 700;
+    }
+    .btn-wa-toggle:hover { background: #16923f; }
+    .wa-menu {
+      position: absolute; top: calc(100% + 4px); right: 0;
+      background: white; border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      padding: 6px; min-width: 220px; z-index: 20; display: none;
+    }
+    .wa-menu.show { display: block; }
+    .wa-menu-item {
+      padding: 9px 12px; border-radius: 6px; cursor: pointer;
+      font-size: 0.85rem; color: #1a1a2e;
+      transition: background 0.12s; display: block; text-decoration: none;
+    }
+    .wa-menu-item:hover { background: #f3f4f6; }
+    .wa-menu-item.empty { color: #888; font-style: italic; }
+    .wa-menu-divider { height: 1px; background: #e5e7eb; margin: 4px 0; }
+    .wa-menu-item.manage { color: #6366f1; font-weight: 700; font-size: 0.8rem; }
+
+    /* ---- MODAL ---- */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: none; align-items: center; justify-content: center;
+      z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: white; border-radius: 14px; max-width: 600px;
+      width: 100%; max-height: 90vh; overflow-y: auto; padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-header h2 { font-size: 1.1rem; font-weight: 700; }
+    .modal-close {
+      background: none; border: none; font-size: 1.4rem;
+      cursor: pointer; color: #888; line-height: 1;
+    }
+    .modal-close:hover { color: #1a1a2e; }
+
+    .template-item {
+      background: #f9fafb; border-radius: 10px; padding: 12px 14px;
+      margin-bottom: 10px; border: 2px solid transparent;
+    }
+    .template-item.is-default { border-color: #6366f1; background: #eef2ff; }
+    .template-item-header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 8px;
+    }
+    .template-item-name { font-weight: 700; font-size: 0.92rem; flex: 1; }
+    .template-item-actions { display: flex; gap: 6px; }
+    .template-item-actions button {
+      background: none; border: none; cursor: pointer;
+      padding: 4px 8px; border-radius: 6px; font-size: 0.85rem;
+      color: #666; transition: background 0.12s, color 0.12s;
+    }
+    .template-item-actions button:hover { background: #e5e7eb; color: #1a1a2e; }
+    .template-item-actions button.star.active { color: #f59e0b; }
+    .template-item-text {
+      font-size: 0.82rem; color: #555;
+      white-space: pre-wrap; line-height: 1.4;
+    }
+
+    .template-form {
+      background: #f9fafb; border-radius: 10px; padding: 14px; margin-top: 12px;
+    }
+    .template-form input, .template-form textarea {
+      width: 100%; padding: 9px 12px; border: 2px solid #e5e7eb;
+      border-radius: 8px; font-size: 0.9rem; margin-bottom: 8px;
+      font-family: inherit;
+    }
+    .template-form input:focus, .template-form textarea:focus {
+      outline: none; border-color: #6366f1;
+    }
+    .template-form textarea { min-height: 80px; resize: vertical; }
+    .placeholder-help { font-size: 0.75rem; color: #888; margin-bottom: 10px; }
+    .placeholder-help code {
+      background: #ede9fe; color: #6d28d9; padding: 2px 6px;
+      border-radius: 4px; font-size: 0.78rem;
+    }
+    .btn-plantillas {
+      background: #ede9fe; color: #6d28d9; border: none;
+      padding: 8px 14px; border-radius: 8px; font-size: 0.85rem;
+      font-weight: 700; cursor: pointer;
+    }
+    .btn-plantillas:hover { background: #ddd6fe; }
+
+    /* ---- IMPORTADOR ---- */
+    .import-dropzone {
+      border: 2px dashed #1877f2; border-radius: 10px;
+      padding: 24px; text-align: center; background: #f0f7ff;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s;
+    }
+    .import-dropzone:hover { background: #e0efff; border-color: #165ec9; }
+    .import-dropzone.dragover { background: #dbeafe; border-color: #165ec9; }
+    .import-dropzone .icon { font-size: 2.2rem; margin-bottom: 8px; }
+    .import-dropzone p { font-size: 0.9rem; color: #1877f2; font-weight: 600; }
+    .import-dropzone small { display: block; color: #666; margin-top: 6px; font-size: 0.75rem; }
+
+    .import-preview {
+      margin-top: 16px; max-height: 350px; overflow-y: auto;
+      border: 1px solid #e5e7eb; border-radius: 8px;
+    }
+    .import-row {
+      padding: 10px 12px; border-bottom: 1px solid #f3f4f6;
+      display: flex; gap: 10px; align-items: flex-start; font-size: 0.85rem;
+    }
+    .import-row:last-child { border-bottom: none; }
+    .import-row.duplicate { background: #fef3c7; opacity: 0.75; }
+    .import-row img {
+      width: 42px; height: 42px; object-fit: cover; border-radius: 6px;
+      flex-shrink: 0; border: 1px solid #e5e7eb;
+    }
+    .import-row-name { font-weight: 700; }
+    .import-row-phone { color: #16a34a; font-family: monospace; font-size: 0.82rem; }
+    .import-row-comment {
+      color: #666; font-size: 0.78rem; margin-top: 3px;
+      display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .import-row-dup {
+      background: #f59e0b; color: white; font-size: 0.7rem;
+      padding: 2px 7px; border-radius: 10px;
+      font-weight: 700; white-space: nowrap;
+    }
+
+    .import-summary {
+      background: #f3f4f6; border-radius: 8px;
+      padding: 12px 14px; margin-top: 14px; font-size: 0.88rem;
+    }
+    .import-summary strong { color: #1877f2; }
+
+    .import-rubro-bar {
+      background: #fef9c3; border: 1px solid #facc15;
+      border-radius: 8px; padding: 12px 14px; margin-top: 14px;
+    }
+    .import-rubro-bar label {
+      display: block; font-size: 0.82rem; color: #854d0e;
+      margin-bottom: 6px; font-weight: 600;
+    }
+    .import-rubro-bar select {
+      width: 100%; padding: 9px 12px; border: 2px solid #facc15;
+      border-radius: 8px; font-size: 0.92rem; background: white;
+    }
+
+    /* ---- COMENTARIO MODAL ---- */
+    .comment-modal-info {
+      background: #f9fafb; border-radius: 8px;
+      padding: 12px; margin-bottom: 12px; font-size: 0.85rem;
+    }
+    .comment-modal-info strong { color: #1877f2; }
+    .comment-modal-text {
+      background: #ffffff; border: 1px solid #e5e7eb;
+      border-radius: 8px; padding: 14px;
+      font-size: 0.92rem; line-height: 1.5;
+      white-space: pre-wrap; word-wrap: break-word;
+    }
+    .comment-modal-flyer { text-align: center; margin-top: 14px; }
+    .comment-modal-flyer img {
+      max-width: 100%; max-height: 400px; border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+    .comment-modal-flyer .warn {
+      font-size: 0.75rem; color: #f29900; margin-top: 6px;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 12px 16px; flex-direction: column; gap: 8px; align-items: flex-start; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .lead-card { gap: 10px; }
+      .btn-export { margin-left: 0; width: 100%; text-align: center; }
+    }
+
+    /* ---- LOADING SPINNER ---- */
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .full-loader {
+      position: fixed; inset: 0;
+      background: rgba(255,255,255,0.85);
+      display: none; align-items: center; justify-content: center;
+      z-index: 999; flex-direction: column; gap: 14px;
+    }
+    .full-loader.show { display: flex; }
+    .full-loader .spinner { width: 36px; height: 36px; border-width: 4px; border-top-color: #6366f1; border-color: rgba(99, 102, 241, 0.2); border-top-color: #6366f1; }
+    .full-loader p { color: #1a1a2e; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <h1>🔒 CRM Mateo</h1>
+    <p>Ingresá la contraseña para acceder</p>
+    <input type="password" id="loginPassword" placeholder="Contraseña" autocomplete="current-password" />
+    <button id="loginBtn" onclick="intentarLogin()">Entrar</button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- LOADER -->
+<div class="full-loader" id="fullLoader">
+  <div class="spinner"></div>
+  <p id="fullLoaderText">Cargando...</p>
+</div>
+
+<header style="display:none" id="appHeader">
+  <h1>CRM Mateo</h1>
+  <div class="header-actions">
+    <span class="sync-indicator" id="syncIndicator">☁ Sincronizado</span>
+    <div class="stats">
+      <span>Total: <strong id="statTotal">0</strong></span>
+      <span>Contactados: <strong id="statContactados">0</strong></span>
+      <span>Interesados: <strong id="statInteresados">0</strong></span>
+    </div>
+    <button class="btn-logout" onclick="cerrarSesion()" title="Cerrar sesión">🚪 Salir</button>
+  </div>
+</header>
+
+<main id="appMain" style="display:none">
+
+  <!-- RUBRO ACTIVO -->
+  <div class="rubro-bar">
+    <label>Rubro activo:</label>
+    <div class="rubro-select-wrap">
+      <select id="rubroActivo">
+        <option value="">— Seleccioná un rubro —</option>
+      </select>
+      <input type="text" id="nuevoRubroInput" placeholder="Escribí el nuevo rubro..." />
+    </div>
+    <button class="btn-primary btn-small" id="btnToggleRubro" onclick="toggleNuevoRubro()">+ Nuevo rubro</button>
+    <button class="btn-primary btn-small btn-success" id="btnGuardarRubro" onclick="guardarNuevoRubro()" style="display:none">Guardar</button>
+    <button class="btn-primary btn-small btn-cancel" id="btnEliminarRubro" onclick="eliminarRubro()" style="display:none" title="Eliminar el rubro activo">🗑</button>
+    <span class="rubro-badge" id="rubroBadge" style="display:none"></span>
+  </div>
+
+  <!-- AGREGAR LEAD -->
+  <div class="add-form">
+    <h2>Agregar Lead</h2>
+    <div class="form-row">
+      <input type="text" id="inputNombre" placeholder="Nombre del negocio" autocomplete="off" />
+      <input type="tel" id="inputTelefono" placeholder="Teléfono (ej: 3876036672)" autocomplete="off" />
+      <button class="btn-primary" onclick="agregarLead()">Agregar</button>
+    </div>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filters">
+    <input type="text" id="filtroTexto" placeholder="Buscar por nombre o teléfono..." oninput="renderLeads()" />
+    <select id="filtroRubro" onchange="renderLeads()">
+      <option value="">Todos los rubros</option>
+    </select>
+    <select id="filtroEstado" onchange="renderLeads()">
+      <option value="">Todos los estados</option>
+      <option value="nuevo">Nuevo</option>
+      <option value="contactado">Contactado</option>
+      <option value="interesado">Interesado</option>
+      <option value="cerrado">Cerrado</option>
+      <option value="descartado">Descartado</option>
+    </select>
+    <button class="btn-import-fb" onclick="abrirImportador()">📥 Importar FB</button>
+    <button class="btn-backup" onclick="abrirBackup()" title="Backup / Restaurar">💾 Backup</button>
+    <button class="btn-plantillas" onclick="abrirPlantillas()">💬 Plantillas</button>
+    <button class="btn-export" onclick="exportarCSV()">⬇ Exportar Excel</button>
+  </div>
+
+  <!-- PENDIENTES -->
+  <div class="pendientes-bar" id="pendientesBar" style="display:none" onclick="filtrarPendientes()"></div>
+
+  <!-- ACCIONES MASIVAS -->
+  <div class="bulk-bar" id="bulkBar">
+    <span class="bulk-count"><span id="bulkCount">0</span> seleccionados</span>
+    <select id="bulkStatus" onchange="bulkChangeStatus(this.value); this.value='';">
+      <option value="">Cambiar estado a...</option>
+      <option value="nuevo">Nuevo</option>
+      <option value="contactado">Contactado</option>
+      <option value="interesado">Interesado</option>
+      <option value="cerrado">Cerrado</option>
+      <option value="descartado">Descartado</option>
+    </select>
+    <button class="btn-bulk-del" onclick="bulkDelete()">Eliminar</button>
+    <button class="btn-bulk-clear" onclick="clearSelection()">Cancelar</button>
+  </div>
+
+  <div class="select-all-row" id="selectAllRow" style="display:none">
+    <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this.checked)" />
+    <label for="selectAll">Seleccionar todos los visibles</label>
+  </div>
+
+  <div class="leads-list" id="leadsList"></div>
+
+</main>
+
+<!-- MODAL PLANTILLAS -->
+<div class="modal-backdrop" id="modalPlantillas" onclick="if(event.target===this) cerrarPlantillas()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>💬 Plantillas de WhatsApp</h2>
+      <button class="modal-close" onclick="cerrarPlantillas()">✕</button>
+    </div>
+    <div class="placeholder-help">
+      Usá <code>{nombre}</code> y <code>{rubro}</code> en el mensaje y se reemplazan al enviar. La marcada con ⭐ es la predeterminada.
+    </div>
+    <div id="plantillasList"></div>
+    <div class="template-form">
+      <input type="text" id="nuevaPlantillaNombre" placeholder="Nombre (ej: Primer contacto)" />
+      <textarea id="nuevaPlantillaTexto" placeholder="Hola {nombre}! Te escribo porque vi tu negocio..."></textarea>
+      <button class="btn-primary btn-small" onclick="guardarPlantilla()">+ Agregar plantilla</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL IMPORTADOR -->
+<div class="modal-backdrop" id="modalImport" onclick="if(event.target===this) cerrarImportador()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📥 Importar desde Facebook</h2>
+      <button class="modal-close" onclick="cerrarImportador()">✕</button>
+    </div>
+    <div class="placeholder-help">
+      Subí el archivo <code>JSON</code> que descargaste con el script de Facebook.
+    </div>
+
+    <div class="import-dropzone" id="importDropzone" onclick="document.getElementById('importFileInput').click()">
+      <div class="icon">📁</div>
+      <p>Click para elegir el archivo, o arrastralo aquí</p>
+      <small>Se espera un .json generado por el script de Facebook</small>
+    </div>
+    <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" onchange="handleImportFile(this.files[0])" />
+
+    <div id="importContenido" style="display:none">
+      <div class="import-rubro-bar">
+        <label>Asignar rubro a todos los importados:</label>
+        <select id="importRubroSelect"></select>
+      </div>
+      <div class="import-summary" id="importSummary"></div>
+      <div class="import-preview" id="importPreview"></div>
+      <div class="edit-actions" style="margin-top:14px">
+        <button class="btn-cancel-edit" onclick="cerrarImportador()">Cancelar</button>
+        <button class="btn-save" id="btnConfirmarImport" onclick="confirmarImport()">Importar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BACKUP -->
+<div class="modal-backdrop" id="modalBackup" onclick="if(event.target===this) cerrarBackup()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>💾 Backup / Restaurar</h2>
+      <button class="modal-close" onclick="cerrarBackup()">✕</button>
+    </div>
+
+    <h3 style="font-size:0.95rem; margin-top:6px; color:#16a34a">📤 Exportar backup</h3>
+    <p class="placeholder-help" style="margin-top:6px">
+      Descarga un JSON con todos tus leads, rubros y plantillas. Útil como respaldo o para mover entre cuentas.
+    </p>
+    <button class="btn-primary btn-small btn-success" onclick="exportarBackupCloud()">⬇ Descargar backup completo</button>
+
+    <hr style="margin:22px 0; border:none; border-top:1px solid #eee">
+
+    <h3 style="font-size:0.95rem; color:#1877f2">📥 Importar backup</h3>
+    <p class="placeholder-help" style="margin-top:6px">
+      Subí un archivo de backup (de esta app o de la versión anterior con localStorage). Los leads existentes se conservan, los duplicados se omiten.
+    </p>
+    <div class="import-dropzone" onclick="document.getElementById('backupFileInput').click()">
+      <div class="icon">📁</div>
+      <p>Click para elegir backup .json</p>
+      <small>Acepta backups de esta app o de versión local</small>
+    </div>
+    <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none" onchange="handleBackupFile(this.files[0])" />
+    <div id="backupResultado" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<!-- MODAL VER COMENTARIO -->
+<div class="modal-backdrop" id="modalComment" onclick="if(event.target===this) cerrarModalComment()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalCommentTitle">📘 Comentario original</h2>
+      <button class="modal-close" onclick="cerrarModalComment()">✕</button>
+    </div>
+    <div id="modalCommentBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Supabase JS SDK desde CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  // ============================================================
+  // CONFIGURACIÓN - REEMPLAZAR ESTOS DOS VALORES
+  // ============================================================
+  const SUPABASE_URL = 'https://scijgaxifmssdcqzbtau.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjaWpnYXhpZm1zc2RjcXpidGF1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcwNjgzMDMsImV4cCI6MjA5MjY0NDMwM30.iThXdTfvoQb8u6d1y615UgsiwNAxRv25rQMs8Pois8c';
+  // ============================================================
+
+  // localStorage keys (solo usado para guardar la contraseña localmente)
+  const PASS_KEY = 'crm_mateo_pass';
+
+  let supabase = null;
+  let appPassword = null;
+
+  // Estado en memoria (se carga desde Supabase)
+  let leads = [];
+  let rubros = [];
+  let plantillas = [];
+  let defaultTplId = 0;
+
+  let selectedIds = new Set();
+  let editingId = null;
+  let openMenuId = null;
+  let importPayload = null;
+
+  // ============================================================
+  // LOGIN
+  // ============================================================
+  function inicializarSupabase(password) {
+    appPassword = password;
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: {
+        headers: { 'x-app-password': password }
+      }
+    });
+  }
+
+  async function intentarLogin() {
+    const pass = document.getElementById('loginPassword').value.trim();
+    const errEl = document.getElementById('loginError');
+    const btn = document.getElementById('loginBtn');
+
+    if (!pass) {
+      errEl.textContent = 'Ingresá la contraseña';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Verificando...';
+    errEl.textContent = '';
+
+    inicializarSupabase(pass);
+
+    // Probamos la contraseña intentando leer rubros (operación liviana)
+    try {
+      const { data, error } = await supabase.from('rubros').select('id').limit(1);
+      if (error) throw error;
+
+      // Si llegamos acá, la contraseña es correcta
+      localStorage.setItem(PASS_KEY, pass);
+      ocultarLogin();
+      await cargarTodo();
+    } catch (err) {
+      errEl.textContent = '❌ Contraseña incorrecta o problema de conexión';
+      btn.disabled = false;
+      btn.textContent = 'Entrar';
+      supabase = null;
+      appPassword = null;
+    }
+  }
+
+  function ocultarLogin() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appHeader').style.display = 'flex';
+    document.getElementById('appMain').style.display = 'block';
+  }
+
+  function cerrarSesion() {
+    if (!confirm('¿Cerrar sesión? Vas a tener que ingresar la contraseña de nuevo.')) return;
+    localStorage.removeItem(PASS_KEY);
+    location.reload();
+  }
+
+  // ============================================================
+  // SYNC INDICATOR
+  // ============================================================
+  function setSyncState(state, mensaje) {
+    const ind = document.getElementById('syncIndicator');
+    ind.className = 'sync-indicator' + (state === 'error' ? ' error' : state === 'loading' ? ' loading' : '');
+    ind.textContent = mensaje || (state === 'error' ? '⚠ Error' : state === 'loading' ? '⏳ Sincronizando' : '☁ Sincronizado');
+  }
+
+  function showLoader(msg) {
+    document.getElementById('fullLoaderText').textContent = msg || 'Cargando...';
+    document.getElementById('fullLoader').classList.add('show');
+  }
+  function hideLoader() {
+    document.getElementById('fullLoader').classList.remove('show');
+  }
+
+  // ============================================================
+  // CARGA INICIAL desde Supabase
+  // ============================================================
+  async function cargarTodo() {
+    showLoader('Cargando datos...');
+    setSyncState('loading');
+    try {
+      const [leadsRes, rubrosRes, plantillasRes] = await Promise.all([
+        supabase.from('leads').select('*').order('created_at', { ascending: false }),
+        supabase.from('rubros').select('*').order('nombre'),
+        supabase.from('plantillas').select('*').order('id')
+      ]);
+
+      if (leadsRes.error) throw leadsRes.error;
+      if (rubrosRes.error) throw rubrosRes.error;
+      if (plantillasRes.error) throw plantillasRes.error;
+
+      leads = leadsRes.data.map(l => ({
+        id: l.id,
+        nombre: l.nombre,
+        telefono: l.telefono,
+        rubro: l.rubro,
+        estado: l.estado,
+        fecha: l.fecha,
+        proximoSeguimiento: l.proximo_seguimiento,
+        origen: l.origen || 'manual',
+        facebookNombre: l.facebook_nombre || '',
+        comentarioOriginal: l.comentario_original || '',
+        flyerUrl: l.flyer_url || '',
+        urlPublicacion: l.url_publicacion || ''
+      }));
+
+      rubros = rubrosRes.data.map(r => r.nombre);
+      plantillas = plantillasRes.data.map(p => ({
+        id: p.id, nombre: p.nombre, texto: p.texto
+      }));
+      const def = plantillasRes.data.find(p => p.es_default);
+      defaultTplId = def ? def.id : (plantillas[0] ? plantillas[0].id : 0);
+
+      renderRubros();
+      renderLeads();
+      renderPendientes();
+      actualizarStats();
+      setSyncState('ok');
+    } catch (err) {
+      console.error(err);
+      setSyncState('error', '⚠ Error al cargar');
+      showToast('Error al cargar datos: ' + err.message, 'error');
+    } finally {
+      hideLoader();
+    }
+  }
+
+  // ============================================================
+  // INIT
+  // ============================================================
+  function init() {
+    // Si tenemos contraseña guardada, intentar login automático
+    const passGuardada = localStorage.getItem(PASS_KEY);
+    if (passGuardada) {
+      document.getElementById('loginPassword').value = passGuardada;
+      intentarLogin();
+    } else {
+      document.getElementById('loginPassword').focus();
+    }
+
+    document.getElementById('loginPassword').addEventListener('keydown', e => {
+      if (e.key === 'Enter') intentarLogin();
+    });
+
+    document.getElementById('inputNombre').addEventListener('keydown', e => { if (e.key === 'Enter') agregarLead(); });
+    document.getElementById('inputTelefono').addEventListener('keydown', e => { if (e.key === 'Enter') agregarLead(); });
+    document.getElementById('nuevoRubroInput').addEventListener('keydown', e => { if (e.key === 'Enter') guardarNuevoRubro(); });
+    document.getElementById('rubroActivo').addEventListener('change', actualizarBadge);
+
+    document.addEventListener('click', e => {
+      if (openMenuId !== null && !e.target.closest('.wa-group')) cerrarMenuWA();
+    });
+
+    // Drag & drop importador FB
+    const dz = document.getElementById('importDropzone');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      dz.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) handleImportFile(file);
+    });
+  }
+
+  // ============================================================
+  // RUBROS
+  // ============================================================
+  function renderRubros() {
+    const sel = document.getElementById('rubroActivo');
+    const filtro = document.getElementById('filtroRubro');
+    const current = sel.value;
+    sel.innerHTML = '<option value="">— Seleccioná un rubro —</option>';
+    filtro.innerHTML = '<option value="">Todos los rubros</option>';
+    rubros.forEach(r => {
+      sel.innerHTML += `<option value="${escAttr(r)}">${escHtml(r)}</option>`;
+      filtro.innerHTML += `<option value="${escAttr(r)}">${escHtml(r)}</option>`;
+    });
+    if (current) sel.value = current;
+    actualizarBadge();
+  }
+
+  function actualizarBadge() {
+    const val = document.getElementById('rubroActivo').value;
+    const badge = document.getElementById('rubroBadge');
+    const btnEliminar = document.getElementById('btnEliminarRubro');
+    if (val) {
+      badge.textContent = val;
+      badge.style.display = 'inline-block';
+      btnEliminar.style.display = 'inline-block';
+    } else {
+      badge.style.display = 'none';
+      btnEliminar.style.display = 'none';
+    }
+  }
+
+  async function eliminarRubro() {
+    const sel = document.getElementById('rubroActivo');
+    const nombre = sel.value;
+    if (!nombre) return;
+    const enUso = leads.filter(l => l.rubro === nombre).length;
+    const msg = enUso > 0
+      ? `¿Eliminar el rubro "${nombre}"? Hay ${enUso} lead(s) con este rubro — quedarán con el rubro original (no se borran).`
+      : `¿Eliminar el rubro "${nombre}"?`;
+    if (!confirm(msg)) return;
+
+    setSyncState('loading');
+    try {
+      const { error } = await supabase.from('rubros').delete().eq('nombre', nombre);
+      if (error) throw error;
+      rubros = rubros.filter(r => r !== nombre);
+      sel.value = '';
+      renderRubros();
+      setSyncState('ok');
+      showToast(`Rubro "${nombre}" eliminado`, 'success');
+    } catch (err) {
+      setSyncState('error');
+      showToast('Error al eliminar rubro', 'error');
+    }
+  }
+
+  function toggleNuevoRubro() {
+    const inp = document.getElementById('nuevoRubroInput');
+    const btnGuardar = document.getElementById('btnGuardarRubro');
+    const btnToggle  = document.getElementById('btnToggleRubro');
+    const visible = inp.style.display === 'block';
+    inp.style.display = visible ? 'none' : 'block';
+    btnGuardar.style.display = visible ? 'none' : 'inline-block';
+    btnToggle.textContent = visible ? '+ Nuevo rubro' : 'Cancelar';
+    btnToggle.classList.toggle('btn-cancel', !visible);
+    if (!visible) inp.focus();
+  }
+
+  async function guardarNuevoRubro() {
+    const inp = document.getElementById('nuevoRubroInput');
+    const nombre = inp.value.trim();
+    if (!nombre) return;
+
+    if (rubros.find(r => r.toLowerCase() === nombre.toLowerCase())) {
+      showToast(`El rubro "${nombre}" ya existe`, 'error');
+      return;
+    }
+
+    setSyncState('loading');
+    try {
+      const { error } = await supabase.from('rubros').insert({ nombre });
+      if (error) throw error;
+      rubros.push(nombre);
+      rubros.sort();
+      renderRubros();
+      document.getElementById('rubroActivo').value = nombre;
+      actualizarBadge();
+      inp.value = '';
+      toggleNuevoRubro();
+      setSyncState('ok');
+      showToast(`Rubro "${nombre}" guardado`, 'success');
+    } catch (err) {
+      setSyncState('error');
+      showToast('Error al guardar rubro', 'error');
+    }
+  }
+
+  // ============================================================
+  // LEADS
+  // ============================================================
+  async function agregarLead() {
+    const nombre   = document.getElementById('inputNombre').value.trim();
+    const telefono = document.getElementById('inputTelefono').value.trim().replace(/\s+/g, '');
+    const rubro    = document.getElementById('rubroActivo').value;
+
+    document.getElementById('inputNombre').classList.remove('error');
+    document.getElementById('inputTelefono').classList.remove('error');
+
+    if (!rubro) { showToast('Seleccioná un rubro activo primero', 'error'); return; }
+    if (!nombre) {
+      document.getElementById('inputNombre').classList.add('error');
+      showToast('Falta el nombre del negocio', 'error'); return;
+    }
+    if (!telefono) {
+      document.getElementById('inputTelefono').classList.add('error');
+      showToast('Falta el teléfono', 'error'); return;
+    }
+
+    const norm = normalizarTelefono(telefono);
+    const dup = leads.find(l => normalizarTelefono(l.telefono) === norm);
+    if (dup) {
+      showToast(`⚠ Duplicado: "${dup.nombre}" ya tiene ese número`, 'error');
+      document.getElementById('inputTelefono').classList.add('error');
+      return;
+    }
+
+    setSyncState('loading');
+    try {
+      const { data, error } = await supabase.from('leads').insert({
+        nombre, telefono, rubro,
+        estado: 'nuevo',
+        fecha: todayISO(),
+        origen: 'manual'
+      }).select().single();
+
+      if (error) throw error;
+
+      leads.unshift({
+        id: data.id, nombre, telefono, rubro,
+        estado: 'nuevo', fecha: data.fecha,
+        proximoSeguimiento: null, origen: 'manual',
+        facebookNombre: '', comentarioOriginal: '', flyerUrl: '', urlPublicacion: ''
+      });
+
+      renderLeads();
+      actualizarStats();
+      setSyncState('ok');
+
+      document.getElementById('inputNombre').value = '';
+      document.getElementById('inputTelefono').value = '';
+      document.getElementById('inputNombre').focus();
+
+      showToast(`"${nombre}" agregado`, 'success');
+    } catch (err) {
+      setSyncState('error');
+      showToast('Error al agregar: ' + err.message, 'error');
+    }
+  }
+
+  async function cambiarEstado(id, estado) {
+    const lead = leads.find(l => l.id === id);
+    if (!lead) return;
+    const previo = lead.estado;
+    lead.estado = estado;
+    actualizarStats();
+
+    if (document.getElementById('filtroEstado').value) {
+      renderLeads();
+    } else {
+      const sel = document.querySelector(`[data-id="${id}"] .status-select`);
+      if (sel) sel.className = `status-select status-${estado}`;
+    }
+
+    setSyncState('loading');
+    try {
+      const { error } = await supabase.from('leads').update({ estado }).eq('id', id);
+      if (error) throw error;
+      setSyncState('ok');
+    } catch (err) {
+      lead.estado = previo;
+      setSyncState('error');
+      showToast('Error al cambiar estado', 'error');
+      renderLeads();
+      actualizarStats();
+    }
+  }
+
+  async function eliminarLead(id) {
+    const lead = leads.find(l => l.id === id);
+    if (!lead) return;
+    if (!confirm(`¿Eliminar "${lead.nombre}"?`)) return;
+
+    setSyncState('loading');
+    try {
+      const { error } = await supabase.from('leads').delete().eq('id', id);
+      if (error) throw error;
+      leads = leads.filter(l => l.id !== id);
+      if (editingId === id) editingId = null;
+      selectedIds.delete(id);
+      renderLeads();
+      renderPendientes();
+      actualizarStats();
+      setSyncState('ok');
+      showToast('Lead eliminado');
+    } catch (err) {
+      setSyncState('error');
+      showToast('Error al eliminar', 'error');
+    }
+  }
+
+  // ============================================================
+  // RENDER (igual que en la versión local)
+  // ============================================================
+  function renderLeads() {
+    const filtrados = getFiltrados();
+    const container = document.getElementById('leadsList');
+
+    if (filtrados.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">📋</div>
+          <p>${leads.length === 0 ? '¡Agregá tu primer lead!' : 'No hay leads con esos filtros'}</p>
+        </div>`;
+      document.getElementById('selectAllRow').style.display = 'none';
+      actualizarBulkBar();
+      return;
+    }
+
+    container.innerHTML = filtrados.map(l => l.id === editingId ? renderEditCard(l) : renderViewCard(l)).join('');
+    document.getElementById('selectAllRow').style.display = filtrados.length ? 'flex' : 'none';
+    actualizarSelectAllCheckbox(filtrados);
+    actualizarBulkBar();
+  }
+
+  function renderViewCard(l) {
+    const fuInfo = followUpInfo(l.proximoSeguimiento);
+    const followUpBadge = fuInfo ? `<span class="lead-followup ${fuInfo.cls}">📅 ${fuInfo.label}</span>` : '';
+    const esFb = l.origen === 'facebook';
+    const fbBadge = esFb ? `<span class="lead-fb-badge" title="Importado de Facebook${l.facebookNombre ? ' — ' + escAttr(l.facebookNombre) : ''}">FB</span>` : '';
+    const flyerMini = l.flyerUrl ? `<img src="${escAttr(l.flyerUrl)}" class="lead-flyer-mini" onclick="mostrarComentario(${l.id})" onerror="this.style.display='none'" />` : '';
+    const tieneComment = l.comentarioOriginal || l.flyerUrl;
+    const btnComment = tieneComment ? `<button class="btn-view-comment has-comment" onclick="mostrarComentario(${l.id})" title="Ver comentario">📘</button>` : '';
+
+    return `
+      <div class="lead-card ${selectedIds.has(l.id) ? 'selected' : ''}" data-id="${l.id}">
+        <input type="checkbox" class="lead-checkbox" ${selectedIds.has(l.id) ? 'checked' : ''} onchange="toggleSelect(${l.id}, this.checked)" />
+        <span class="lead-rubro">${escHtml(l.rubro)}</span>
+        ${flyerMini}
+        <div class="lead-info">
+          <div class="lead-name">${escHtml(l.nombre)} ${fbBadge}</div>
+          <div class="lead-phone">${escHtml(l.telefono)}</div>
+        </div>
+        ${followUpBadge}
+        <span class="lead-date">${escHtml(formatFecha(l.fecha))}</span>
+        <div class="lead-actions">
+          <select class="status-select status-${l.estado}" onchange="cambiarEstado(${l.id}, this.value)">
+            <option value="nuevo"      ${l.estado==='nuevo'      ?'selected':''}>Nuevo</option>
+            <option value="contactado" ${l.estado==='contactado' ?'selected':''}>Contactado</option>
+            <option value="interesado" ${l.estado==='interesado' ?'selected':''}>Interesado</option>
+            <option value="cerrado"    ${l.estado==='cerrado'    ?'selected':''}>Cerrado</option>
+            <option value="descartado" ${l.estado==='descartado' ?'selected':''}>Descartado</option>
+          </select>
+          <div class="wa-group">
+            <a class="btn-wa" href="${buildWaUrl(l, defaultTplId)}" target="_blank" rel="noopener" onclick="cerrarMenuWA()">WhatsApp</a>
+            <button class="btn-wa-toggle" onclick="event.stopPropagation(); toggleMenuWA(${l.id})">▼</button>
+            <div class="wa-menu ${openMenuId === l.id ? 'show' : ''}" id="waMenu-${l.id}">${renderWaMenu(l)}</div>
+          </div>
+          ${btnComment}
+          <button class="btn-followup ${l.proximoSeguimiento ? 'has-date' : ''}" onclick="setSeguimiento(${l.id})" title="Seguimiento">📅</button>
+          <button class="btn-edit" onclick="startEdit(${l.id})" title="Editar">✎</button>
+          <button class="btn-del" onclick="eliminarLead(${l.id})" title="Eliminar">✕</button>
+        </div>
+      </div>`;
+  }
+
+  function renderWaMenu(l) {
+    if (plantillas.length === 0) {
+      return `<div class="wa-menu-item empty">No tenés plantillas</div>
+        <div class="wa-menu-divider"></div>
+        <div class="wa-menu-item manage" onclick="cerrarMenuWA(); abrirPlantillas();">+ Crear plantilla</div>`;
+    }
+    return plantillas.map(p => `
+      <a class="wa-menu-item" href="${buildWaUrl(l, p.id)}" target="_blank" rel="noopener" onclick="cerrarMenuWA()">
+        ${p.id === defaultTplId ? '⭐ ' : ''}${escHtml(p.nombre)}
+      </a>`).join('') + `
+      <a class="wa-menu-item" href="https://wa.me/${l.telefono.replace(/\D/g,'')}" target="_blank" rel="noopener" onclick="cerrarMenuWA()">Sin mensaje</a>
+      <div class="wa-menu-divider"></div>
+      <div class="wa-menu-item manage" onclick="cerrarMenuWA(); abrirPlantillas();">⚙ Administrar plantillas</div>`;
+  }
+
+  function renderEditCard(l) {
+    const opcionesRubro = rubros.map(r =>
+      `<option value="${escAttr(r)}" ${r === l.rubro ? 'selected' : ''}>${escHtml(r)}</option>`
+    ).join('');
+    return `
+      <div class="lead-card editing" data-id="${l.id}">
+        <div class="edit-grid">
+          <input type="text" id="edit-nombre-${l.id}" value="${escAttr(l.nombre)}" placeholder="Nombre" />
+          <input type="tel"  id="edit-telefono-${l.id}" value="${escAttr(l.telefono)}" placeholder="Teléfono" />
+          <select id="edit-rubro-${l.id}">${opcionesRubro}</select>
+        </div>
+        <div class="edit-grid" style="grid-template-columns: 1fr;">
+          <label style="font-size:0.82rem; color:#666; margin-bottom:-4px;">Próximo seguimiento (opcional):</label>
+          <input type="date" id="edit-seguimiento-${l.id}" value="${l.proximoSeguimiento || ''}" />
+        </div>
+        <div class="edit-actions">
+          <button class="btn-cancel-edit" onclick="cancelEdit()">Cancelar</button>
+          <button class="btn-save" onclick="saveEdit(${l.id})">Guardar</button>
+        </div>
+      </div>`;
+  }
+
+  function startEdit(id) {
+    editingId = id;
+    renderLeads();
+    const inp = document.getElementById(`edit-nombre-${id}`);
+    if (inp) { inp.focus(); inp.select(); }
+  }
+
+  function cancelEdit() { editingId = null; renderLeads(); }
+
+  async function saveEdit(id) {
+    const lead = leads.find(l => l.id === id);
+    if (!lead) return;
+
+    const nombre   = document.getElementById(`edit-nombre-${id}`).value.trim();
+    const telefono = document.getElementById(`edit-telefono-${id}`).value.trim().replace(/\s+/g, '');
+    const rubro    = document.getElementById(`edit-rubro-${id}`).value;
+
+    if (!nombre) { showToast('Falta el nombre', 'error'); return; }
+    if (!telefono) { showToast('Falta el teléfono', 'error'); return; }
+    if (!rubro) { showToast('Falta el rubro', 'error'); return; }
+
+    const norm = normalizarTelefono(telefono);
+    const dup = leads.find(l => l.id !== id && normalizarTelefono(l.telefono) === norm);
+    if (dup) { showToast(`⚠ Duplicado: "${dup.nombre}" ya tiene ese número`, 'error'); return; }
+
+    const seguimientoEl = document.getElementById(`edit-seguimiento-${id}`);
+    const seguimiento = seguimientoEl ? seguimientoEl.value.trim() : '';
+    if (seguimiento && !isValidISODate(seguimiento)) {
+      showToast('Fecha de seguimiento inválida', 'error'); return;
+    }
+
+    setSyncState('loading');
+    try {
+      const { error } = await supabase.from('leads').update({
+        nombre, telefono, rubro,
+        proximo_seguimiento: seguimiento || null
+      }).eq('id', id);
+      if (error) throw error;
+
+      lead.nombre = nombre;
+      lead.telefono = telefono;
+      lead.rubro = rubro;
+      lead.proximoSeguimiento = seguimiento || null;
+      editingId = null;
+      renderLeads();
+      renderPendientes();
+      setSyncState('ok');
+      showToast('Lead actualizado', 'success');
+    } catch (err) {
+      setSyncState('error');
+      showToast('Error al guardar', 'error');
+    }
+  }
+
+  // ============================================================
+  // FILTROS / SELECCIÓN
+  // ============================================================
+  function getFiltrados() {
+    const textoRaw = document.getElementById('filtroTexto').value.trim();
+    const texto    = normalizarTexto(textoRaw);
+    const digitos  = textoRaw.replace(/\D/g,'');
+    const rubro    = document.getElementById('filtroRubro').value;
+    const estado   = document.getElementById('filtroEstado').value;
+    return leads.filter(l => {
+      let matchTexto = !texto;
+      if (texto) {
+        const nombreOk = normalizarTexto(l.nombre).includes(texto);
+        const telOk = digitos && normalizarTelefono(l.telefono).includes(digitos);
+        matchTexto = nombreOk || !!telOk;
+      }
+      const matchRubro  = !rubro  || l.rubro === rubro;
+      const matchEstado = !estado || l.estado === estado;
+      return matchTexto && matchRubro && matchEstado;
+    });
+  }
+
+  function toggleSelect(id, checked) {
+    if (checked) selectedIds.add(id); else selectedIds.delete(id);
+    const card = document.querySelector(`[data-id="${id}"]`);
+    if (card) card.classList.toggle('selected', checked);
+    actualizarSelectAllCheckbox(getFiltrados());
+    actualizarBulkBar();
+  }
+
+  function toggleSelectAll(checked) {
+    const filtrados = getFiltrados();
+    filtrados.forEach(l => { if (checked) selectedIds.add(l.id); else selectedIds.delete(l.id); });
+    renderLeads();
+  }
+
+  function actualizarSelectAllCheckbox(filtrados) {
+    const cb = document.getElementById('selectAll');
+    if (!cb || filtrados.length === 0) return;
+    const seleccionadosVisibles = filtrados.filter(l => selectedIds.has(l.id)).length;
+    cb.checked = seleccionadosVisibles === filtrados.length;
+    cb.indeterminate = seleccionadosVisibles > 0 && seleccionadosVisibles < filtrados.length;
+  }
+
+  function actualizarBulkBar() {
+    const bar = document.getElementById('bulkBar');
+    document.getElementById('bulkCount').textContent = selectedIds.size;
+    bar.classList.toggle('show', selectedIds.size > 0);
+  }
+
+  function clearSelection() { selectedIds.clear(); renderLeads(); }
+
+  async function bulkChangeStatus(estado) {
+    if (!estado || selectedIds.size === 0) return;
+    const ids = Array.from(selectedIds);
+    setSyncState('loading');
+    try {
+      const { error } = await supabase.from('leads').update({ estado }).in('id', ids);
+      if (error) throw error;
+      leads.forEach(l => { if (selectedIds.has(l.id)) l.estado = estado; });
+      const cantidad = selectedIds.size;
+      if (editingId !== null && selectedIds.has(editingId)) editingId = null;
+      selectedIds.clear();
+      renderLeads();
+      actualizarStats();
+      setSyncState('ok');
+      showToast(`${cantidad} leads marcados como "${estado}"`, 'success');
+    } catch (err) {
+      setSyncState('error');
+      showToast('Error en cambio masivo', 'error');
+    }
+  }
+
+  async function bulkDelete() {
+    if (selectedIds.size === 0) return;
+    const cantidad = selectedIds.size;
+    if (!confirm(`¿Eliminar ${cantidad} leads seleccionados?`)) return;
+
+    const ids = Array.from(selectedIds);
+    setSyncState('loading');
+    try {
+      const { error } = await supabase.from('leads').delete().in('id', ids);
+      if (error) throw error;
+      if (editingId !== null && selectedIds.has(editingId)) editingId = null;
+      leads = leads.filter(l => !selectedIds.has(l.id));
+      selectedIds.clear();
+      renderLeads();
+      renderPendientes();
+      actualizarStats();
+      setSyncState('ok');
+      showToast(`${cantidad} leads eliminados`, 'success');
+    } catch (err) {
+      setSyncState('error');
+      showToast('Error al eliminar', 'error');
+    }
+  }
+
+  // ============================================================
+  // STATS
+  // ============================================================
+  function actualizarStats() {
+    document.getElementById('statTotal').textContent       = leads.length;
+    document.getElementById('statContactados').textContent = leads.filter(l => l.estado === 'contactado').length;
+    document.getElementById('statInteresados').textContent = leads.filter(l => l.estado === 'interesado').length;
+  }
+
+  // ============================================================
+  // EXPORT CSV
+  // ============================================================
+  function exportarCSV() {
+    if (leads.length === 0) { showToast('No hay leads para exportar', 'error'); return; }
+    const headers = ['Nombre', 'Teléfono', 'Rubro', 'Estado', 'Fecha', 'Próximo seguimiento', 'Origen', 'Comentario FB'];
+    const rows = leads.map(l => [
+      csvField(l.nombre), csvField(l.telefono), csvField(l.rubro),
+      csvField(l.estado), csvField(formatFecha(l.fecha)),
+      csvField(l.proximoSeguimiento || ''), csvField(l.origen || 'manual'),
+      csvField(l.comentarioOriginal || '')
+    ]);
+    const csv  = [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `leads_${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Archivo descargado', 'success');
+  }
+
+  // ============================================================
+  // SEGUIMIENTO / PENDIENTES
+  // ============================================================
+  function todayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function followUpInfo(iso) {
+    if (!iso) return null;
+    const today = todayISO();
+    const [y, m, d] = iso.split('-');
+    const label = `${d}/${m}`;
+    if (iso < today)  return { cls: 'overdue', label: `${label} (atrasado)` };
+    if (iso === today) return { cls: 'today', label: 'Hoy' };
+    return { cls: '', label };
+  }
+
+  async function setSeguimiento(id) {
+    const lead = leads.find(l => l.id === id);
+    if (!lead) return;
+    const actual = lead.proximoSeguimiento || '';
+    const valor = prompt(
+      `Fecha del próximo seguimiento (formato AAAA-MM-DD).\nDejá vacío para borrar.\nActual: ${actual || 'sin fecha'}`,
+      actual || todayISO()
+    );
+    if (valor === null) return;
+    const trimmed = valor.trim();
+    if (trimmed && !isValidISODate(trimmed)) {
+      showToast('Fecha inválida. Usá AAAA-MM-DD', 'error'); return;
+    }
+
+    setSyncState('loading');
+    try {
+      const { error } = await supabase.from('leads').update({
+        proximo_seguimiento: trimmed || null
+      }).eq('id', id);
+      if (error) throw error;
+      const tenia = !!lead.proximoSeguimiento;
+      lead.proximoSeguimiento = trimmed || null;
+      renderLeads();
+      renderPendientes();
+      setSyncState('ok');
+      if (trimmed) showToast(`Seguimiento agendado: ${trimmed}`, 'success');
+      else if (tenia) showToast('Seguimiento eliminado', 'success');
+    } catch (err) {
+      setSyncState('error');
+      showToast('Error al guardar', 'error');
+    }
+  }
+
+  function getPendientes() {
+    const today = todayISO();
+    return leads.filter(l => l.proximoSeguimiento && l.proximoSeguimiento <= today);
+  }
+
+  function renderPendientes() {
+    const pendientes = getPendientes();
+    const bar = document.getElementById('pendientesBar');
+    if (pendientes.length === 0) { bar.style.display = 'none'; return; }
+    const today = todayISO();
+    const atrasados = pendientes.filter(l => l.proximoSeguimiento < today).length;
+    const hoy = pendientes.length - atrasados;
+    const partes = [];
+    if (atrasados > 0)  partes.push(`${atrasados} atrasados`);
+    if (hoy > 0)        partes.push(`${hoy} para hoy`);
+    bar.innerHTML = `
+      <h3>🔔 ${pendientes.length} seguimiento${pendientes.length>1?'s':''} pendiente${pendientes.length>1?'s':''}</h3>
+      <p>${partes.join(' · ')} — Click para ver solo los pendientes</p>`;
+    bar.style.display = 'block';
+  }
+
+  function filtrarPendientes() {
+    const pendientes = getPendientes();
+    if (pendientes.length === 0) return;
+    document.getElementById('filtroTexto').value = '';
+    document.getElementById('filtroRubro').value = '';
+    document.getElementById('filtroEstado').value = '';
+    const ordenados = [...pendientes].sort((a, b) => (a.proximoSeguimiento || '').localeCompare(b.proximoSeguimiento || ''));
+    const container = document.getElementById('leadsList');
+    container.innerHTML = ordenados.map(l => l.id === editingId ? renderEditCard(l) : renderViewCard(l)).join('');
+    document.getElementById('selectAllRow').style.display = ordenados.length ? 'flex' : 'none';
+    actualizarSelectAllCheckbox(ordenados);
+    actualizarBulkBar();
+    window.scrollTo({ top: container.offsetTop - 80, behavior: 'smooth' });
+  }
+
+  // ============================================================
+  // PLANTILLAS
+  // ============================================================
+  function buildWaUrl(lead, tplId) {
+    const phone = lead.telefono.replace(/\D/g,'');
+    const tpl = plantillas.find(p => p.id === tplId);
+    if (!tpl) return `https://wa.me/${phone}`;
+    const texto = tpl.texto.replace(/\{nombre\}/g, lead.nombre).replace(/\{rubro\}/g, lead.rubro);
+    return `https://wa.me/${phone}?text=${encodeURIComponent(texto)}`;
+  }
+
+  function toggleMenuWA(id) {
+    openMenuId = (openMenuId === id) ? null : id;
+    document.querySelectorAll('.wa-menu').forEach(el => el.classList.remove('show'));
+    if (openMenuId !== null) {
+      const el = document.getElementById(`waMenu-${openMenuId}`);
+      if (el) el.classList.add('show');
+    }
+  }
+
+  function cerrarMenuWA() {
+    openMenuId = null;
+    document.querySelectorAll('.wa-menu').forEach(el => el.classList.remove('show'));
+  }
+
+  function abrirPlantillas() {
+    renderPlantillas();
+    document.getElementById('modalPlantillas').classList.add('show');
+  }
+
+  function cerrarPlantillas() {
+    document.getElementById('modalPlantillas').classList.remove('show');
+    document.getElementById('nuevaPlantillaNombre').value = '';
+    document.getElementById('nuevaPlantillaTexto').value = '';
+  }
+
+  function renderPlantillas() {
+    const list = document.getElementById('plantillasList');
+    if (plantillas.length === 0) {
+      list.innerHTML = '<p style="color:#888; padding:10px;">No hay plantillas. Agregá la primera ↓</p>';
+      return;
+    }
+    list.innerHTML = plantillas.map(p => `
+      <div class="template-item ${p.id === defaultTplId ? 'is-default' : ''}">
+        <div class="template-item-header">
+          <div class="template-item-name">${escHtml(p.nombre)}</div>
+          <div class="template-item-actions">
+            <button class="star ${p.id === defaultTplId ? 'active' : ''}" onclick="marcarDefault(${p.id})">⭐</button>
+            <button onclick="editarPlantilla(${p.id})">✎</button>
+            <button onclick="eliminarPlantilla(${p.id})">✕</button>
+          </div>
+        </div>
+        <div class="template-item-text">${escHtml(p.texto)}</div>
+      </div>`).join('');
+  }
+
+  async function guardarPlantilla() {
+    const nombre = document.getElementById('nuevaPlantillaNombre').value.trim();
+    const texto  = document.getElementById('nuevaPlantillaTexto').value.trim();
+    if (!nombre || !texto) { showToast('Falta nombre o mensaje', 'error'); return; }
+
+    setSyncState('loading');
+    try {
+      const esDefault = plantillas.length === 0;
+      const { data, error } = await supabase.from('plantillas').insert({
+        nombre, texto, es_default: esDefault
+      }).select().single();
+      if (error) throw error;
+      plantillas.push({ id: data.id, nombre, texto });
+      if (esDefault) defaultTplId = data.id;
+      renderPlantillas();
+      document.getElementById('nuevaPlantillaNombre').value = '';
+      document.getElementById('nuevaPlantillaTexto').value = '';
+      renderLeads();
+      setSyncState('ok');
+      showToast('Plantilla guardada', 'success');
+    } catch (err) {
+      setSyncState('error');
+      showToast('Error al guardar', 'error');
+    }
+  }
+
+  async function editarPlantilla(id) {
+    const p = plantillas.find(x => x.id === id);
+    if (!p) return;
+    const nuevoNombre = prompt('Nombre:', p.nombre);
+    if (nuevoNombre === null) return;
+    const nuevoTexto = prompt('Mensaje (usá {nombre} y {rubro}):', p.texto);
+    if (nuevoTexto === null) return;
+    if (!nuevoNombre.trim() || !nuevoTexto.trim()) { showToast('Faltan datos', 'error'); return; }
+
+    setSyncState('loading');
+    try {
+      const { error } = await supabase.from('plantillas').update({
+        nombre: nuevoNombre.trim(), texto: nuevoTexto.trim()
+      }).eq('id', id);
+      if (error) throw error;
+      p.nombre = nuevoNombre.trim();
+      p.texto = nuevoTexto.trim();
+      renderPlantillas();
+      renderLeads();
+      setSyncState('ok');
+      showToast('Plantilla actualizada', 'success');
+    } catch (err) {
+      setSyncState('error');
+      showToast('Error al actualizar', 'error');
+    }
+  }
+
+  async function eliminarPlantilla(id) {
+    const p = plantillas.find(x => x.id === id);
+    if (!p) return;
+    if (!confirm(`¿Eliminar plantilla "${p.nombre}"?`)) return;
+
+    setSyncState('loading');
+    try {
+      const { error } = await supabase.from('plantillas').delete().eq('id', id);
+      if (error) throw error;
+      plantillas = plantillas.filter(x => x.id !== id);
+      if (defaultTplId === id) {
+        defaultTplId = plantillas[0] ? plantillas[0].id : 0;
+        if (defaultTplId) {
+          await supabase.from('plantillas').update({ es_default: true }).eq('id', defaultTplId);
+        }
+      }
+      renderPlantillas();
+      renderLeads();
+      setSyncState('ok');
+      showToast('Plantilla eliminada');
+    } catch (err) {
+      setSyncState('error');
+      showToast('Error al eliminar', 'error');
+    }
+  }
+
+  async function marcarDefault(id) {
+    setSyncState('loading');
+    try {
+      // Quitar default de todas, poner en la nueva (transaccional simulado)
+      await supabase.from('plantillas').update({ es_default: false }).neq('id', -1);
+      await supabase.from('plantillas').update({ es_default: true }).eq('id', id);
+      defaultTplId = id;
+      renderPlantillas();
+      renderLeads();
+      setSyncState('ok');
+      showToast('Predeterminada actualizada', 'success');
+    } catch (err) {
+      setSyncState('error');
+      showToast('Error', 'error');
+    }
+  }
+
+  // ============================================================
+  // IMPORTADOR FB (igual que local pero hace insert en Supabase)
+  // ============================================================
+  function abrirImportador() {
+    importPayload = null;
+    document.getElementById('importContenido').style.display = 'none';
+    document.getElementById('importFileInput').value = '';
+    const sel = document.getElementById('importRubroSelect');
+    const rubroActivo = document.getElementById('rubroActivo').value;
+    sel.innerHTML = '<option value="">— Sin asignar (cargar después) —</option>' +
+      rubros.map(r => `<option value="${escAttr(r)}" ${r === rubroActivo ? 'selected' : ''}>${escHtml(r)}</option>`).join('');
+    document.getElementById('modalImport').classList.add('show');
+  }
+
+  function cerrarImportador() {
+    document.getElementById('modalImport').classList.remove('show');
+    importPayload = null;
+  }
+
+  function handleImportFile(file) {
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.json')) { showToast('El archivo debe ser .json', 'error'); return; }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!data.leads || !Array.isArray(data.leads)) throw new Error('Formato inválido');
+        importPayload = data;
+        renderImportPreview();
+      } catch (err) { showToast('Error: ' + err.message, 'error'); }
+    };
+    reader.readAsText(file);
+  }
+
+  function renderImportPreview() {
+    if (!importPayload) return;
+    const nuevos = [], duplicados = [];
+    importPayload.leads.forEach(lead => {
+      if (!lead.telefono) return;
+      const norm = normalizarTelefono(lead.telefono);
+      const dup = leads.find(l => normalizarTelefono(l.telefono) === norm);
+      if (dup) duplicados.push({ ...lead, _duplicadoDe: dup.nombre });
+      else nuevos.push(lead);
+    });
+    importPayload._nuevos = nuevos;
+    importPayload._duplicados = duplicados;
+
+    document.getElementById('importSummary').innerHTML = `
+      <div><strong>${nuevos.length}</strong> nuevos leads se van a importar</div>
+      <div style="color:#f59e0b"><strong>${duplicados.length}</strong> duplicados (omitidos)</div>
+      <div style="color:#666;font-size:0.8rem;margin-top:6px">Total: ${importPayload.leads.length}</div>`;
+
+    const preview = document.getElementById('importPreview');
+    if (nuevos.length === 0 && duplicados.length === 0) {
+      preview.innerHTML = '<div style="padding:20px;text-align:center;color:#999">No hay leads válidos</div>';
+    } else {
+      preview.innerHTML = [...nuevos, ...duplicados].map(l => {
+        const miniatura = l.flyerUrl ? `<img src="${escAttr(l.flyerUrl)}" onerror="this.style.display='none'" />` : '';
+        const dupBadge = l._duplicadoDe ? `<span class="import-row-dup">DUPLICADO</span>` : '';
+        return `<div class="import-row ${l._duplicadoDe ? 'duplicate' : ''}">
+          ${miniatura}
+          <div style="flex:1;min-width:0">
+            <div class="import-row-name">${escHtml(l.facebookNombre || '(sin nombre)')} ${dupBadge}</div>
+            <div class="import-row-phone">📞 ${escHtml(l.telefono)}</div>
+            ${l.comentarioOriginal ? `<div class="import-row-comment">${escHtml(l.comentarioOriginal)}</div>` : ''}
+          </div></div>`;
+      }).join('');
+    }
+    document.getElementById('importContenido').style.display = 'block';
+    document.getElementById('btnConfirmarImport').textContent = nuevos.length > 0 ? `Importar ${nuevos.length} leads` : 'Sin leads nuevos';
+    document.getElementById('btnConfirmarImport').disabled = nuevos.length === 0;
+  }
+
+  async function confirmarImport() {
+    if (!importPayload || !importPayload._nuevos || importPayload._nuevos.length === 0) return;
+    let rubroAsignado = document.getElementById('importRubroSelect').value || 'Sin rubro';
+
+    if (rubroAsignado === 'Sin rubro' && !rubros.includes('Sin rubro')) {
+      try {
+        await supabase.from('rubros').insert({ nombre: 'Sin rubro' });
+        rubros.push('Sin rubro');
+      } catch (e) { /* ya existe, ignorar */ }
+    }
+
+    const hoy = todayISO();
+    const filas = importPayload._nuevos.map(l => ({
+      nombre: l.facebookNombre || 'Sin nombre',
+      telefono: l.telefono,
+      rubro: rubroAsignado,
+      estado: 'nuevo',
+      fecha: hoy,
+      origen: 'facebook',
+      facebook_nombre: l.facebookNombre || '',
+      comentario_original: l.comentarioOriginal || '',
+      flyer_url: l.flyerUrl || '',
+      url_publicacion: importPayload.urlPublicacion || ''
+    }));
+
+    showLoader(`Importando ${filas.length} leads...`);
+    setSyncState('loading');
+    try {
+      const { data, error } = await supabase.from('leads').insert(filas).select();
+      if (error) throw error;
+
+      data.forEach(d => {
+        leads.unshift({
+          id: d.id, nombre: d.nombre, telefono: d.telefono, rubro: d.rubro,
+          estado: d.estado, fecha: d.fecha, proximoSeguimiento: d.proximo_seguimiento,
+          origen: 'facebook',
+          facebookNombre: d.facebook_nombre || '',
+          comentarioOriginal: d.comentario_original || '',
+          flyerUrl: d.flyer_url || '',
+          urlPublicacion: d.url_publicacion || ''
+        });
+      });
+
+      renderRubros();
+      renderLeads();
+      actualizarStats();
+      cerrarImportador();
+      setSyncState('ok');
+      showToast(`✓ ${data.length} leads importados`, 'success');
+    } catch (err) {
+      setSyncState('error');
+      showToast('Error al importar: ' + err.message, 'error');
+    } finally { hideLoader(); }
+  }
+
+  // ============================================================
+  // BACKUP / RESTORE
+  // ============================================================
+  function abrirBackup() {
+    document.getElementById('backupResultado').innerHTML = '';
+    document.getElementById('backupFileInput').value = '';
+    document.getElementById('modalBackup').classList.add('show');
+  }
+  function cerrarBackup() {
+    document.getElementById('modalBackup').classList.remove('show');
+  }
+
+  function exportarBackupCloud() {
+    const backup = {
+      version: 2,
+      tipo: 'crm-mateo-backup',
+      fecha: new Date().toISOString(),
+      leads, rubros, plantillas, defaultTplId
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `crm-backup-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    showToast('Backup descargado', 'success');
+  }
+
+  function handleBackupFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        await importarBackup(data);
+      } catch (err) {
+        document.getElementById('backupResultado').innerHTML =
+          `<div style="color:#ef4444">❌ Error: ${escHtml(err.message)}</div>`;
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  async function importarBackup(data) {
+    // Detectamos formato:
+    // - localStorage viejo: { crm_mateo_leads: [...], crm_mateo_rubros: [...], ... }
+    // - backup nuevo (v2): { tipo: 'crm-mateo-backup', leads, rubros, plantillas }
+
+    let leadsImport = [], rubrosImport = [], plantillasImport = [];
+
+    if (data.tipo === 'crm-mateo-backup') {
+      leadsImport = data.leads || [];
+      rubrosImport = data.rubros || [];
+      plantillasImport = data.plantillas || [];
+    } else if (data.crm_mateo_leads || data.leads) {
+      // Formato del export de localStorage (ver script extractor)
+      leadsImport = data.crm_mateo_leads || data.leads || [];
+      rubrosImport = data.crm_mateo_rubros || data.rubros || [];
+      plantillasImport = data.crm_mateo_plantillas || data.plantillas || [];
+    } else {
+      throw new Error('Formato no reconocido');
+    }
+
+    showLoader('Importando backup...');
+    setSyncState('loading');
+
+    let resultado = { rubros: 0, leads: 0, leadsDup: 0, plantillas: 0, errores: 0 };
+
+    try {
+      // 1. Rubros
+      const rubrosNuevos = rubrosImport.filter(r => !rubros.includes(r));
+      if (rubrosNuevos.length > 0) {
+        const { error } = await supabase.from('rubros').insert(
+          rubrosNuevos.map(nombre => ({ nombre }))
+        );
+        if (!error) {
+          rubros.push(...rubrosNuevos);
+          rubros.sort();
+          resultado.rubros = rubrosNuevos.length;
+        }
+      }
+
+      // 2. Leads (deduplicados por teléfono normalizado)
+      const telefonosExistentes = new Set(leads.map(l => normalizarTelefono(l.telefono)));
+      const leadsParaInsertar = [];
+      leadsImport.forEach(l => {
+        const norm = normalizarTelefono(l.telefono || '');
+        if (!norm) { resultado.errores++; return; }
+        if (telefonosExistentes.has(norm)) { resultado.leadsDup++; return; }
+        telefonosExistentes.add(norm);
+        leadsParaInsertar.push({
+          nombre: l.nombre || 'Sin nombre',
+          telefono: l.telefono,
+          rubro: l.rubro || 'Sin rubro',
+          estado: l.estado || 'nuevo',
+          fecha: l.fecha || todayISO(),
+          proximo_seguimiento: l.proximoSeguimiento || null,
+          origen: l.origen || 'manual',
+          facebook_nombre: l.facebookNombre || '',
+          comentario_original: l.comentarioOriginal || '',
+          flyer_url: l.flyerUrl || '',
+          url_publicacion: l.urlPublicacion || ''
+        });
+      });
+
+      // Si hay leads con rubro que no existe, crearlo silenciosamente
+      const rubrosFaltantes = [...new Set(leadsParaInsertar.map(l => l.rubro))]
+        .filter(r => !rubros.includes(r));
+      if (rubrosFaltantes.length > 0) {
+        await supabase.from('rubros').insert(rubrosFaltantes.map(nombre => ({ nombre })));
+        rubros.push(...rubrosFaltantes);
+        rubros.sort();
+        resultado.rubros += rubrosFaltantes.length;
+      }
+
+      // Insertar leads en lotes de 100 para no exceder límites
+      for (let i = 0; i < leadsParaInsertar.length; i += 100) {
+        const lote = leadsParaInsertar.slice(i, i + 100);
+        const { data: insertados, error } = await supabase.from('leads').insert(lote).select();
+        if (error) throw error;
+        resultado.leads += insertados.length;
+        insertados.forEach(d => {
+          leads.unshift({
+            id: d.id, nombre: d.nombre, telefono: d.telefono, rubro: d.rubro,
+            estado: d.estado, fecha: d.fecha,
+            proximoSeguimiento: d.proximo_seguimiento,
+            origen: d.origen,
+            facebookNombre: d.facebook_nombre || '',
+            comentarioOriginal: d.comentario_original || '',
+            flyerUrl: d.flyer_url || '',
+            urlPublicacion: d.url_publicacion || ''
+          });
+        });
+      }
+
+      // 3. Plantillas (solo si no existen ya por nombre)
+      const nombresExistentes = new Set(plantillas.map(p => p.nombre.toLowerCase()));
+      const plantillasNuevas = plantillasImport.filter(p =>
+        p.nombre && p.texto && !nombresExistentes.has(p.nombre.toLowerCase())
+      );
+      if (plantillasNuevas.length > 0) {
+        const { data: pData, error } = await supabase.from('plantillas').insert(
+          plantillasNuevas.map(p => ({ nombre: p.nombre, texto: p.texto, es_default: false }))
+        ).select();
+        if (!error && pData) {
+          pData.forEach(p => plantillas.push({ id: p.id, nombre: p.nombre, texto: p.texto }));
+          resultado.plantillas = pData.length;
+        }
+      }
+
+      renderRubros();
+      renderLeads();
+      renderPendientes();
+      actualizarStats();
+      setSyncState('ok');
+
+      document.getElementById('backupResultado').innerHTML = `
+        <div style="background:#dcfce7;border-radius:8px;padding:12px;font-size:0.88rem;color:#15803d">
+          <div style="font-weight:700;margin-bottom:6px">✓ Importación completa</div>
+          <div>• ${resultado.leads} leads agregados</div>
+          ${resultado.leadsDup > 0 ? `<div>• ${resultado.leadsDup} duplicados omitidos (mismo teléfono)</div>` : ''}
+          ${resultado.rubros > 0 ? `<div>• ${resultado.rubros} rubros nuevos</div>` : ''}
+          ${resultado.plantillas > 0 ? `<div>• ${resultado.plantillas} plantillas nuevas</div>` : ''}
+          ${resultado.errores > 0 ? `<div style="color:#854d0e">• ${resultado.errores} con errores (sin teléfono válido)</div>` : ''}
+        </div>`;
+      showToast('Backup importado correctamente', 'success');
+    } catch (err) {
+      setSyncState('error');
+      document.getElementById('backupResultado').innerHTML =
+        `<div style="background:#fee2e2;border-radius:8px;padding:12px;color:#991b1b">❌ Error: ${escHtml(err.message)}</div>`;
+    } finally { hideLoader(); }
+  }
+
+  // ============================================================
+  // VER COMENTARIO
+  // ============================================================
+  function mostrarComentario(id) {
+    const l = leads.find(x => x.id === id);
+    if (!l) return;
+    const body = document.getElementById('modalCommentBody');
+    const info = `<div class="comment-modal-info">
+      <div><strong>Nombre en Facebook:</strong> ${escHtml(l.facebookNombre || l.nombre)}</div>
+      ${l.urlPublicacion ? `<div style="margin-top:4px"><strong>Publicación:</strong> <a href="${escAttr(l.urlPublicacion)}" target="_blank" style="color:#1877f2">Ver en Facebook ↗</a></div>` : ''}
+    </div>`;
+    const textoHtml = l.comentarioOriginal
+      ? `<div class="comment-modal-text">${escHtml(l.comentarioOriginal)}</div>`
+      : '<div style="color:#999;padding:14px;text-align:center;font-style:italic">Este comentario no tenía texto</div>';
+    const flyerHtml = l.flyerUrl
+      ? `<div class="comment-modal-flyer">
+           <img src="${escAttr(l.flyerUrl)}" onerror="this.parentElement.innerHTML='<div style=&quot;color:#999;padding:20px&quot;>⚠ La imagen ya expiró</div>'" />
+           <div class="warn">⚠ Las imágenes de Facebook expiran en días.</div>
+         </div>` : '';
+    body.innerHTML = info + textoHtml + flyerHtml;
+    document.getElementById('modalCommentTitle').textContent = '📘 Comentario de Facebook';
+    document.getElementById('modalComment').classList.add('show');
+  }
+  function cerrarModalComment() { document.getElementById('modalComment').classList.remove('show'); }
+
+  // ============================================================
+  // HELPERS
+  // ============================================================
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function escAttr(str) { return escHtml(str); }
+  function normalizarTelefono(tel) {
+    let d = String(tel == null ? '' : tel).replace(/\D/g,'');
+    if (d.startsWith('549') && d.length > 10) d = d.slice(3);
+    else if (d.startsWith('54') && d.length > 10) d = d.slice(2);
+    return d;
+  }
+  function normalizarTexto(str) {
+    return String(str).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  }
+  function isValidISODate(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const [y,m,day] = s.split('-').map(Number);
+    const d = new Date(y, m-1, day);
+    return d.getFullYear() === y && d.getMonth()+1 === m && d.getDate() === day;
+  }
+  function formatFecha(s) {
+    if (!s) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+      const [y,m,d] = s.split('-');
+      return `${parseInt(d,10)}/${parseInt(m,10)}/${y}`;
+    }
+    return s;
+  }
+  function csvField(val) {
+    return `"${String(val == null ? '' : val).replace(/"/g,'""')}"`;
+  }
+
+  let toastTimer;
+  function showToast(msg, type = '') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+</script>
+</body>
+</html>
