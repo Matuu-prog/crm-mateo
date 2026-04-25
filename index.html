@@ -905,7 +905,7 @@
   // localStorage keys (solo usado para guardar la contraseña localmente)
   const PASS_KEY = 'crm_mateo_pass';
 
-  let supabase = null;
+  let db = null;
   let appPassword = null;
 
   // Estado en memoria (se carga desde Supabase)
@@ -924,7 +924,7 @@
   // ============================================================
   function inicializarSupabase(password) {
     appPassword = password;
-    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       global: {
         headers: { 'x-app-password': password }
       }
@@ -949,7 +949,7 @@
 
     // Probamos la contraseña intentando leer rubros (operación liviana)
     try {
-      const { data, error } = await supabase.from('rubros').select('id').limit(1);
+      const { data, error } = await db.from('rubros').select('id').limit(1);
       if (error) throw error;
 
       // Si llegamos acá, la contraseña es correcta
@@ -1002,9 +1002,9 @@
     setSyncState('loading');
     try {
       const [leadsRes, rubrosRes, plantillasRes] = await Promise.all([
-        supabase.from('leads').select('*').order('created_at', { ascending: false }),
-        supabase.from('rubros').select('*').order('nombre'),
-        supabase.from('plantillas').select('*').order('id')
+        db.from('leads').select('*').order('created_at', { ascending: false }),
+        db.from('rubros').select('*').order('nombre'),
+        db.from('plantillas').select('*').order('id')
       ]);
 
       if (leadsRes.error) throw leadsRes.error;
@@ -1128,7 +1128,7 @@
 
     setSyncState('loading');
     try {
-      const { error } = await supabase.from('rubros').delete().eq('nombre', nombre);
+      const { error } = await db.from('rubros').delete().eq('nombre', nombre);
       if (error) throw error;
       rubros = rubros.filter(r => r !== nombre);
       sel.value = '';
@@ -1165,7 +1165,7 @@
 
     setSyncState('loading');
     try {
-      const { error } = await supabase.from('rubros').insert({ nombre });
+      const { error } = await db.from('rubros').insert({ nombre });
       if (error) throw error;
       rubros.push(nombre);
       rubros.sort();
@@ -1213,7 +1213,7 @@
 
     setSyncState('loading');
     try {
-      const { data, error } = await supabase.from('leads').insert({
+      const { data, error } = await db.from('leads').insert({
         nombre, telefono, rubro,
         estado: 'nuevo',
         fecha: todayISO(),
@@ -1260,7 +1260,7 @@
 
     setSyncState('loading');
     try {
-      const { error } = await supabase.from('leads').update({ estado }).eq('id', id);
+      const { error } = await db.from('leads').update({ estado }).eq('id', id);
       if (error) throw error;
       setSyncState('ok');
     } catch (err) {
@@ -1279,7 +1279,7 @@
 
     setSyncState('loading');
     try {
-      const { error } = await supabase.from('leads').delete().eq('id', id);
+      const { error } = await db.from('leads').delete().eq('id', id);
       if (error) throw error;
       leads = leads.filter(l => l.id !== id);
       if (editingId === id) editingId = null;
@@ -1430,7 +1430,7 @@
 
     setSyncState('loading');
     try {
-      const { error } = await supabase.from('leads').update({
+      const { error } = await db.from('leads').update({
         nombre, telefono, rubro,
         proximo_seguimiento: seguimiento || null
       }).eq('id', id);
@@ -1508,7 +1508,7 @@
     const ids = Array.from(selectedIds);
     setSyncState('loading');
     try {
-      const { error } = await supabase.from('leads').update({ estado }).in('id', ids);
+      const { error } = await db.from('leads').update({ estado }).in('id', ids);
       if (error) throw error;
       leads.forEach(l => { if (selectedIds.has(l.id)) l.estado = estado; });
       const cantidad = selectedIds.size;
@@ -1532,7 +1532,7 @@
     const ids = Array.from(selectedIds);
     setSyncState('loading');
     try {
-      const { error } = await supabase.from('leads').delete().in('id', ids);
+      const { error } = await db.from('leads').delete().in('id', ids);
       if (error) throw error;
       if (editingId !== null && selectedIds.has(editingId)) editingId = null;
       leads = leads.filter(l => !selectedIds.has(l.id));
@@ -1614,7 +1614,7 @@
 
     setSyncState('loading');
     try {
-      const { error } = await supabase.from('leads').update({
+      const { error } = await db.from('leads').update({
         proximo_seguimiento: trimmed || null
       }).eq('id', id);
       if (error) throw error;
@@ -1731,7 +1731,7 @@
     setSyncState('loading');
     try {
       const esDefault = plantillas.length === 0;
-      const { data, error } = await supabase.from('plantillas').insert({
+      const { data, error } = await db.from('plantillas').insert({
         nombre, texto, es_default: esDefault
       }).select().single();
       if (error) throw error;
@@ -1760,7 +1760,7 @@
 
     setSyncState('loading');
     try {
-      const { error } = await supabase.from('plantillas').update({
+      const { error } = await db.from('plantillas').update({
         nombre: nuevoNombre.trim(), texto: nuevoTexto.trim()
       }).eq('id', id);
       if (error) throw error;
@@ -1783,13 +1783,13 @@
 
     setSyncState('loading');
     try {
-      const { error } = await supabase.from('plantillas').delete().eq('id', id);
+      const { error } = await db.from('plantillas').delete().eq('id', id);
       if (error) throw error;
       plantillas = plantillas.filter(x => x.id !== id);
       if (defaultTplId === id) {
         defaultTplId = plantillas[0] ? plantillas[0].id : 0;
         if (defaultTplId) {
-          await supabase.from('plantillas').update({ es_default: true }).eq('id', defaultTplId);
+          await db.from('plantillas').update({ es_default: true }).eq('id', defaultTplId);
         }
       }
       renderPlantillas();
@@ -1806,8 +1806,8 @@
     setSyncState('loading');
     try {
       // Quitar default de todas, poner en la nueva (transaccional simulado)
-      await supabase.from('plantillas').update({ es_default: false }).neq('id', -1);
-      await supabase.from('plantillas').update({ es_default: true }).eq('id', id);
+      await db.from('plantillas').update({ es_default: false }).neq('id', -1);
+      await db.from('plantillas').update({ es_default: true }).eq('id', id);
       defaultTplId = id;
       renderPlantillas();
       renderLeads();
@@ -1898,7 +1898,7 @@
 
     if (rubroAsignado === 'Sin rubro' && !rubros.includes('Sin rubro')) {
       try {
-        await supabase.from('rubros').insert({ nombre: 'Sin rubro' });
+        await db.from('rubros').insert({ nombre: 'Sin rubro' });
         rubros.push('Sin rubro');
       } catch (e) { /* ya existe, ignorar */ }
     }
@@ -1920,7 +1920,7 @@
     showLoader(`Importando ${filas.length} leads...`);
     setSyncState('loading');
     try {
-      const { data, error } = await supabase.from('leads').insert(filas).select();
+      const { data, error } = await db.from('leads').insert(filas).select();
       if (error) throw error;
 
       data.forEach(d => {
@@ -2018,7 +2018,7 @@
       // 1. Rubros
       const rubrosNuevos = rubrosImport.filter(r => !rubros.includes(r));
       if (rubrosNuevos.length > 0) {
-        const { error } = await supabase.from('rubros').insert(
+        const { error } = await db.from('rubros').insert(
           rubrosNuevos.map(nombre => ({ nombre }))
         );
         if (!error) {
@@ -2055,7 +2055,7 @@
       const rubrosFaltantes = [...new Set(leadsParaInsertar.map(l => l.rubro))]
         .filter(r => !rubros.includes(r));
       if (rubrosFaltantes.length > 0) {
-        await supabase.from('rubros').insert(rubrosFaltantes.map(nombre => ({ nombre })));
+        await db.from('rubros').insert(rubrosFaltantes.map(nombre => ({ nombre })));
         rubros.push(...rubrosFaltantes);
         rubros.sort();
         resultado.rubros += rubrosFaltantes.length;
@@ -2064,7 +2064,7 @@
       // Insertar leads en lotes de 100 para no exceder límites
       for (let i = 0; i < leadsParaInsertar.length; i += 100) {
         const lote = leadsParaInsertar.slice(i, i + 100);
-        const { data: insertados, error } = await supabase.from('leads').insert(lote).select();
+        const { data: insertados, error } = await db.from('leads').insert(lote).select();
         if (error) throw error;
         resultado.leads += insertados.length;
         insertados.forEach(d => {
@@ -2087,7 +2087,7 @@
         p.nombre && p.texto && !nombresExistentes.has(p.nombre.toLowerCase())
       );
       if (plantillasNuevas.length > 0) {
-        const { data: pData, error } = await supabase.from('plantillas').insert(
+        const { data: pData, error } = await db.from('plantillas').insert(
           plantillasNuevas.map(p => ({ nombre: p.nombre, texto: p.texto, es_default: false }))
         ).select();
         if (!error && pData) {
